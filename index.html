@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIPM KCDB - 3D Global CMC Explorer</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container">
+        <header style="position: relative;">
+            <div class="logo">
+                <h1 data-i18n="title">BIPM KCDB <span>3D CMC Explorer</span></h1>
+            </div>
+            <p class="subtitle" data-i18n="subtitle">Dünya genelindeki tüm Kalibrasyon ve Ölçüm Yetenekleri (CMC) verilerini gerçekçi, küresel bir harita ile keşfedin.</p>
+            
+            <div class="header-actions" style="position: absolute; right: 2rem; top: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                <div id="about-btn" class="info-btn" title="Hakkında / About" data-i18n-title="aboutBtn">ℹ️</div>
+                <div id="language-selector" style="position: static; margin-top: 0;">
+                    <span class="lang-flag active" data-lang="tr" title="Türkçe">🇹🇷</span>
+                    <span class="lang-flag" data-lang="en" title="English">🇬🇧</span>
+                    <span class="lang-flag" data-lang="fr" title="Français">🇫🇷</span>
+                    <span class="lang-flag" data-lang="ar" title="العربية">🇸🇦</span>
+                    <span class="lang-flag" data-lang="ru" title="Русский">🇷🇺</span>
+                    <span class="lang-flag" data-lang="pt" title="Português">🇵🇹</span>
+                    <span class="lang-flag" data-lang="zh" title="中文">🇨🇳</span>
+                    <span class="lang-flag" data-lang="ko" title="한국어">🇰🇷</span>
+                    <span class="lang-flag" data-lang="ja" title="日本語">🇯🇵</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="map-section">
+                <!-- 3D Globe Container -->
+                <div id="globe-container"></div>
+                <div id="map-overlay" class="hidden">
+                    <div class="spinner"></div>
+                    <p data-i18n="loading">Veriler KCDB Veritabanından Çekiliyor...</p>
+                </div>
+            </div>
+
+            <aside class="info-section">
+                <div id="country-info" class="glass-panel">
+                    <h2 id="selected-country" data-i18n="selectCountry">Küre'den Ülke Seçin</h2>
+                    <p class="instruction" data-i18n="selectInstruction">Dünya haritası üzerinden bir ülkeye tıklayarak tüm detaylı CMC verilerine erişebilirsiniz.</p>
+                    
+                    <div id="nmi-info" class="glass-panel hidden" style="background: rgba(14, 165, 233, 0.1); border-color: rgba(14, 165, 233, 0.3); padding: 1rem; margin-bottom: 1rem;">
+                        <h4 data-i18n="nmiTitle" style="color: var(--accent); font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.3rem;">Bağlı Metroloji Enstitüsü (NMI)</h4>
+                        <div id="nmi-content" style="font-size: 0.95rem; line-height: 1.4;"></div>
+                    </div>
+
+                    <div id="cmc-stats" class="hidden">
+                        <div class="stat-box">
+                            <span class="stat-value" id="cmc-count">0</span>
+                            <span class="stat-label" data-i18n="totalCmcFound">Toplam CMC Kaydı Bulundu</span>
+                        </div>
+                    </div>
+
+                    <div id="filter-section" class="hidden">
+                        <div class="filter-group">
+                            <input type="text" id="text-filter" data-i18n-ph="searchText" placeholder="Free text search (keyword, quantity vs.)">
+                        </div>
+                        <div class="filter-group">
+                            <select id="domain-filter">
+                                <option value="" data-i18n="allDomains">Tüm Alanlar (Metrology Area)</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="branch-filter">
+                                <option value="" data-i18n="allBranches">Tüm Dallar (Branch)</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="service-filter">
+                                <option value="" data-i18n="allServices">Tüm Hizmetler (Service)</option>
+                            </select>
+                        </div>
+                        <div class="filter-group unit-group">
+                            <div class="unit-title" data-i18n="unitTitle">Ölçüm Birimleri (Birim Seçin)</div>
+                            <div id="unit-checkboxes" class="custom-scroll">
+                                <!-- Checkbox menü buraya dinamik dolacak -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="cmc-results" class="results-container hidden">
+                        <!-- Sonuçlar buraya eklenecek -->
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Hakkında Modal -->
+    <div id="about-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel" style="max-width: 600px; margin: auto; position: relative;">
+            <span class="close-btn" id="close-modal">&times;</span>
+            <h2 data-i18n="aboutTitle" style="color: var(--accent); margin-bottom: 1.5rem; border-bottom: 1px solid rgba(14,165,233,0.3); padding-bottom: 0.5rem;">Uygulama Hakkında</h2>
+            <div class="about-text" style="color: #cbd5e1; font-size: 1.05rem; line-height: 1.6;">
+                <p data-i18n="aboutP1" style="margin-bottom: 1rem;">Bu uygulama, dünya çapındaki Ulusal Metroloji Enstitüleri'nin (NMI) sahip olduğu Kalibrasyon ve Ölçüm Yeteneklerini (CMC) 3 boyutlu etkileşimli bir dünya haritası üzerinde görselleştirmek amacıyla geliştirilmiştir.</p>
+                <p data-i18n="aboutP2" style="margin-bottom: 1.5rem;">Sistem, ölçüm laboratuvarlarının ve araştırmacıların, diğer ülkelerdeki kalibrasyon standartlarını, birim aralıklarını ve belirsizlik verilerini tek bir ekrandan akıcı şekilde filtreleyip analiz edebilmesi için bir "Gösterge Tablosu (Dashboard)" görevi görür.</p>
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 1.5rem 0;">
+                <h4 data-i18n="aboutApiTitle" style="color: #f8fafc; margin-bottom: 0.8rem; font-size: 1.1rem;">Kullanılan Altyapı ve Lisans</h4>
+                <p data-i18n="aboutApiDesc" style="margin-bottom: 1.5rem; font-size: 0.95rem; color: #94a3b8;">Tüm veriler eşzamanlı olarak <strong>BIPM KCDB (Key Comparison Database) API</strong> üzerinden çekilmektedir. Verilerin resmi mülkiyeti ve lisans telifi <i>Bureau International des Poids et Mesures (BIPM)</i> kurumuna aittir. Bu araç sadece açık API verilerini yorumlayan bağımsız bir bilgi teknolojisi istemcisidir.</p>
+                <a href="https://www.bipm.org/kcdb" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: bold;">🌍 BIPM KCDB Resmi Sayfası</a>
+
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 1.5rem 0;">
+                <h4 data-i18n="aboutDevTitle" style="color: #f8fafc; margin-bottom: 0.8rem; font-size: 1.1rem;">Geliştirici</h4>
+                <p style="margin-bottom: 0.5rem; color: #94a3b8; font-size: 0.95rem;">
+                    <strong>Mücahit KORKMAZ</strong><br>
+                    <span style="color: var(--accent);">TÜBİTAK UME</span> <span style="font-size:0.85rem;">(Ulusal Metroloji Enstitüsü)</span>
+                </p>
+                <p style="font-size: 0.9rem; color: #94a3b8;">
+                    <span data-i18n="aboutContactDesc">Görüş, öneri ve bilgilendirme için:</span>
+                    <a href="mailto:mchtkrkmz@gmail.com" style="color: #38bdf8; text-decoration: none; font-weight: bold; margin-left: 5px;">mchtkrkmz@gmail.com</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Globe.gl ve bağımlılıkları -->
+    <script src="https://unpkg.com/globe.gl"></script>
+    <script src="app.js"></script>
+</body>
+</html>
